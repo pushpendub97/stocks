@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# Local database files (we export static datasets to static/data)
+data/stock_data.db
+
+# OS files
+.DS_Store
+Thumbs.db
