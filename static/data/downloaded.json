@@ -1,0 +1,38 @@
+[
+  {
+    "symbol": "AAPL",
+    "name": "Apple Inc. Common Stock",
+    "last_downloaded": "2026-06-30 00:17:54",
+    "record_count": 2510
+  },
+  {
+    "symbol": "AMZN",
+    "name": "Amazon.com, Inc. Common Stock",
+    "last_downloaded": "2026-06-30 02:28:09",
+    "record_count": 2511
+  },
+  {
+    "symbol": "GOOGL",
+    "name": "Alphabet Inc. Class A Common Stock",
+    "last_downloaded": "2026-06-30 02:28:05",
+    "record_count": 2511
+  },
+  {
+    "symbol": "MSFT",
+    "name": "Microsoft Corporation Common Stock",
+    "last_downloaded": "2026-06-30 02:28:02",
+    "record_count": 2511
+  },
+  {
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation Common Stock",
+    "last_downloaded": "2026-06-30 02:28:14",
+    "record_count": 2511
+  },
+  {
+    "symbol": "TSLA",
+    "name": "Tesla, Inc. Common Stock",
+    "last_downloaded": "2026-06-30 02:28:12",
+    "record_count": 2511
+  }
+]

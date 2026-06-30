@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasdaq Historical Quotes Hub & Dataset Creator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lightweight Charts (TradingView) -->
+    <script src="/static/lightweight-charts.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glow-overlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-box">
+                    <i data-lucide="trending-up" class="logo-icon"></i>
+                </div>
+                <div>
+                    <h1>Nasdaq Hub</h1>
+                    <span class="subtitle">Dataset Builder</span>
+                </div>
+            </div>
+            
+            <!-- Search & Ticker Discovery -->
+            <div class="sidebar-section">
+                <label class="section-title"><i data-lucide="search"></i> Search Nasdaq Stocks</label>
+                <div class="search-box">
+                    <input type="text" id="ticker-search" placeholder="Search by symbol or name..." autocomplete="off">
+                    <button class="clear-search" id="clear-search-btn" style="display: none;">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <!-- Search Suggestions Dropdown -->
+                <div class="suggestions-container" id="suggestions-box" style="display: none;">
+                    <ul class="suggestions-list" id="suggestions-list">
+                        <!-- Filled dynamically -->
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Local Database Datasets -->
+            <div class="sidebar-section list-section">
+                <div class="section-header">
+                    <label class="section-title"><i data-lucide="database"></i> Local Datasets</label>
+                    <span class="badge" id="downloaded-count">0</span>
+                </div>
+                <div class="downloaded-list-wrapper">
+                    <ul class="downloaded-list" id="downloaded-list">
+                        <!-- Filled dynamically -->
+                        <li class="empty-list-msg">No local stock data yet.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Database Utilities -->
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="refresh-screener-btn">
+                    <i data-lucide="refresh-cw" class="icon-spin-hover"></i>
+                    <span>Sync Screener Cache</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Default / Empty State Screen -->
+            <div class="view-state active" id="empty-state">
+                <div class="hero-container">
+                    <div class="hero-icon-box">
+                        <i data-lucide="bar-chart-3" class="hero-icon"></i>
+                    </div>
+                    <h2>Nasdaq Historical Stock Price Dataset Creator</h2>
+                    <p class="hero-desc">
+                        Create, compile, and visualize a clean dataset of historical stock quotes directly from Nasdaq.
+                        Select a ticker from the list or search for any of the 7,000+ Nasdaq-listed stocks to download its 10-year historical daily stock price record.
+                    </p>
+                    
+                    <!-- Getting Started Guide -->
+                    <div class="guide-grid">
+                        <div class="guide-card">
+                            <div class="guide-num">1</div>
+                            <h3>Search Stock Ticker</h3>
+                            <p>Search for any company (e.g. AAPL, NVDA, MSFT) using the search bar on the left sidebar.</p>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-num">2</div>
+                            <h3>Download Historical Data</h3>
+                            <p>Trigger a request to pull up to 10 years of daily open, high, low, close, and volume quotes from Nasdaq.</p>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-num">3</div>
+                            <h3>Export SQLite & CSV</h3>
+                            <p>Query stored stocks directly from SQLite or download structured individual CSV datasets for data analysis.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Load List -->
+                    <div class="quick-load-section">
+                        <h3>Quick Start Suggestions</h3>
+                        <div class="quick-chips">
+                            <button class="chip-btn" data-symbol="AAPL">AAPL (Apple)</button>
+                            <button class="chip-btn" data-symbol="MSFT">MSFT (Microsoft)</button>
+                            <button class="chip-btn" data-symbol="NVDA">NVDA (NVIDIA)</button>
+                            <button class="chip-btn" data-symbol="GOOG">GOOG (Alphabet)</button>
+                            <button class="chip-btn" data-symbol="TSLA">TSLA (Tesla)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard / Stock View Screen -->
+            <div class="view-state" id="dashboard-state" style="display: none;">
+                <!-- Stock Header Card -->
+                <header class="stock-header">
+                    <div class="stock-title-info">
+                        <div class="stock-badge" id="stock-symbol-badge">AAPL</div>
+                        <div>
+                            <h2 id="stock-name-title">Apple Inc. Common Stock</h2>
+                            <div class="source-info">
+                                <span class="data-source-badge">Nasdaq Official Historical</span>
+                                <span class="last-sync" id="stock-last-sync">Synced: Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <a href="#" class="btn btn-primary" id="download-csv-btn">
+                            <i data-lucide="download"></i>
+                            <span>Export CSV Dataset</span>
+                        </a>
+                        <button class="btn btn-secondary" id="sync-stock-btn">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>Re-Sync</span>
+                        </button>
+                    </div>
+                </header>
+                
+                <!-- Stock Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper blue">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Date Range</span>
+                            <span class="stat-val" id="stat-date-range">2016 - 2026</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper green">
+                            <i data-lucide="database"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Records</span>
+                            <span class="stat-val" id="stat-records-count">2,510 days</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper purple">
+                            <i data-lucide="arrow-up-right"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Historical High</span>
+                            <span class="stat-val" id="stat-high-price">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper orange">
+                            <i data-lucide="activity"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Avg Daily Volume</span>
+                            <span class="stat-val" id="stat-avg-volume">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Chart Panel -->
+                    <div class="grid-card chart-card">
+                        <div class="card-header">
+                            <h3><i data-lucide="line-chart"></i> Historical Chart & Volume</h3>
+                            <div class="chart-controls-group">
+                                <div class="chart-controls type-controls">
+                                    <button class="chart-type-btn active" data-type="candle">Candle</button>
+                                    <button class="chart-type-btn" data-type="line">Line</button>
+                                </div>
+                                <div class="chart-controls period-controls">
+                                    <button class="chart-period-btn active" data-period="all">All Time</button>
+                                    <button class="chart-period-btn" data-period="5y">5Y</button>
+                                    <button class="chart-period-btn" data-period="1y">1Y</button>
+                                    <button class="chart-period-btn" data-period="3m">3M</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container-wrapper" id="chart-container" style="position: relative;">
+                            <!-- TradingView Chart Renders Here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Data Preview Table -->
+                    <div class="grid-card table-card">
+                        <div class="card-header">
+                            <h3><i data-lucide="table"></i> Dataset Preview (Recent 15 Days)</h3>
+                            <span class="header-helper">Ordered Newest to Oldest</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Close / Last</th>
+                                        <th>Volume</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <!-- Filled dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <!-- Loading Overlay Modal -->
+    <div class="loading-overlay" id="loading-modal">
+        <div class="loading-spinner-box">
+            <div class="spinner"></div>
+            <div class="spinner-text">
+                <h3 id="loading-title">Downloading Dataset</h3>
+                <p id="loading-desc">Fetching historical prices from Nasdaq API. Please wait...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/main.js"></script>
+</body>
+</html>
